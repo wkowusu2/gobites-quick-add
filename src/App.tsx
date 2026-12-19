@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Sidebar } from './components/Sidebar'
 import { Login } from './features/auth/Login'
 import { Dashboard } from './features/dashboard/Dashboard'
+import { NewVendor } from './features/vendors/NewVendor'
 import { PlaceholderPage } from './features/shared/PlaceholderPage'
 import type { Tab } from './types/navigation'
 import './styles/app-shell.css'
@@ -14,7 +15,7 @@ function App() {
 
   return <main className="app-shell">
     <Sidebar activeTab={activeTab} onLogout={() => setIsSignedIn(false)} onTabChange={setActiveTab} />
-    <section className="page-content">{activeTab === 'dashboard' ? <Dashboard onNewVendor={() => setActiveTab('new-vendor')} /> : <PlaceholderPage tab={activeTab} />}</section>
+    <section className="page-content">{activeTab === 'dashboard' ? <Dashboard onNewVendor={() => setActiveTab('new-vendor')} /> : activeTab === 'new-vendor' ? <NewVendor /> : <PlaceholderPage tab={activeTab} />}</section>
   </main>
 }
 
