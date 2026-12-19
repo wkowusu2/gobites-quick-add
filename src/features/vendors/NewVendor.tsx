@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Icon, type IconName } from '../../components/Icon'
 import { BusinessDetailsForm } from './BusinessDetailsForm'
+import { OperatingHoursForm } from './OperatingHoursForm'
 import './new-vendor.css'
 
 type VendorStage = { id: 'business' | 'hours' | 'earnings'; number: string; title: string; description: string; icon: IconName }
@@ -21,5 +22,6 @@ export function NewVendor() {
 }
 
 function StageModal({ stage, onClose }: { stage: VendorStage; onClose: () => void }) {
-  return <div className="modal-backdrop" role="presentation" onMouseDown={onClose}><section className={`stage-modal ${stage.id === 'business' ? 'business-modal' : ''}`} role="dialog" aria-modal="true" aria-labelledby="stage-modal-title" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" type="button" onClick={onClose} aria-label="Close modal">×</button>{stage.id === 'business' ? <BusinessDetailsForm onComplete={onClose} /> : <><span className="modal-icon"><Icon name={stage.icon} /></span><p className="eyebrow">Stage {stage.number}</p><h2 id="stage-modal-title">{stage.title}</h2><p>{stage.description}</p><div className="modal-placeholder">The {stage.title.toLowerCase()} form will go here.</div></>}</section></div>
+  const isFormStage = stage.id === 'business' || stage.id === 'hours'
+  return <div className="modal-backdrop" role="presentation" onMouseDown={onClose}><section className={`stage-modal ${isFormStage ? 'business-modal' : ''}`} role="dialog" aria-modal="true" aria-labelledby="stage-modal-title" onMouseDown={(event) => event.stopPropagation()}><button className="modal-close" type="button" onClick={onClose} aria-label="Close modal">×</button>{stage.id === 'business' ? <BusinessDetailsForm onComplete={onClose} /> : stage.id === 'hours' ? <OperatingHoursForm onComplete={onClose} /> : <><span className="modal-icon"><Icon name={stage.icon} /></span><p className="eyebrow">Stage {stage.number}</p><h2 id="stage-modal-title">{stage.title}</h2><p>{stage.description}</p><div className="modal-placeholder">The {stage.title.toLowerCase()} form will go here.</div></>}</section></div>
 }
