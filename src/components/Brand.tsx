@@ -1,0 +1,1 @@
+export function Brand({ compact = false }: { compact?: boolean }) { return <a className={compact ? 'login-brand' : 'brand'} href="#dashboard" aria-label="GoBites home"><span className="brand-mark">G</span><span className="brand-name">GoBites</span></a> }
