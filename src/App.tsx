@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import './App.css'
 
 type Tab = 'dashboard' | 'new-vendor' | 'pending-vendors' | 'menu'
@@ -20,13 +20,44 @@ const navigation: { id: Tab; icon: IconName }[] = [{ id: 'dashboard', icon: 'gri
 
 function App() {
   const [activeTab, setActiveTab] = useState<Tab>('dashboard')
+  const [isSignedIn, setIsSignedIn] = useState(true)
+  if (!isSignedIn) return <Login onSignIn={() => setIsSignedIn(true)} />
   return <main className="app-shell">
     <aside className="sidebar" aria-label="Primary navigation">
       <a className="brand" href="#dashboard" aria-label="GoBites home" onClick={() => setActiveTab('dashboard')}><span className="brand-mark">G</span><span className="brand-name">GoBites</span></a>
       <nav className="nav-list">{navigation.map(({ id, icon }) => <button className={`nav-item ${activeTab === id ? 'active' : ''}`} key={id} onClick={() => setActiveTab(id)} type="button"><Icon name={icon} /><span>{tabLabels[id]}</span>{id === 'pending-vendors' && <b className="nav-count">3</b>}</button>)}</nav>
-      <button className="logout" type="button"><Icon name="logout" /><span>Log out</span></button>
+      <button className="logout" type="button" onClick={() => setIsSignedIn(false)}><Icon name="logout" /><span>Log out</span></button>
     </aside>
     <section className="page-content">{activeTab === 'dashboard' ? <Dashboard onNewVendor={() => setActiveTab('new-vendor')} /> : <Placeholder tab={activeTab} />}</section>
+  </main>
+}
+function Login({ onSignIn }: { onSignIn: () => void }) {
+  const [step, setStep] = useState<'phone' | 'sending' | 'otp'>('phone')
+  const [phoneNumber, setPhoneNumber] = useState('')
+  const requestOtp = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    setStep('sending')
+    window.setTimeout(() => setStep('otp'), 3000)
+  }
+  const verifyOtp = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    onSignIn()
+  }
+  return <main className="login-page">
+    <section className="login-panel">
+      <a className="login-brand" href="#login" aria-label="GoBites"><span className="brand-mark">G</span><span>GoBites</span></a>
+      <div className="login-copy"><p className="eyebrow">Vendor management</p><h1>{step === 'otp' ? 'Check your phone' : 'Welcome back'}</h1><p className="subtitle">{step === 'otp' ? `We sent a six-digit code to ${phoneNumber}.` : 'Enter your phone number to sign in to GoBites.'}</p></div>
+      {step === 'otp' ? <form className="login-form" onSubmit={verifyOtp}>
+        <label>Verification code<input className="otp-input" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} placeholder="000000" autoComplete="one-time-code" required /></label>
+        <button className="login-submit" type="submit">Verify code <Icon name="arrow" /></button>
+        <button className="back-button" type="button" onClick={() => setStep('phone')}>Use a different phone number</button>
+      </form> : <form className="login-form" onSubmit={requestOtp}>
+        <label>Phone number<input type="tel" inputMode="tel" placeholder="e.g. 024 123 4567" autoComplete="tel" value={phoneNumber} onChange={(event) => setPhoneNumber(event.target.value)} required disabled={step === 'sending'} /></label>
+        <button className="login-submit" type="submit" disabled={step === 'sending'}>{step === 'sending' ? <><span className="spinner" /> Sending code…</> : <>Send verification code <Icon name="arrow" /></>}</button>
+      </form>}
+      <p className="login-help">Need access? <a href="mailto:hello@gobites.app">Contact your administrator</a></p>
+    </section>
+    <aside className="login-aside"><div className="login-decoration decoration-one" /><div className="login-decoration decoration-two" /><div className="welcome-card"><span className="welcome-icon"><Icon name="store" /></span><p className="eyebrow">Onboard with ease</p><h2>Build your vendor network, faster.</h2><p>Everything you need to add restaurants and prepare their menus for GoBites.</p><div className="welcome-points"><span><Icon name="check" /> Simple onboarding</span><span><Icon name="check" /> Menu-ready vendors</span></div></div></aside>
   </main>
 }
 function Dashboard({ onNewVendor }: { onNewVendor: () => void }) { return <>
