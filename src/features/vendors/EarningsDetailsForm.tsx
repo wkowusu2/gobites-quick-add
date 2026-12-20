@@ -1,0 +1,16 @@
+import { useState } from 'react'
+import { Icon } from '../../components/Icon'
+import type { SelectedVendor } from './NewVendor'
+import { VendorSelector } from './VendorSelector'
+
+type PaymentMethod = 'mobile-money' | 'bank-transfer'
+export function EarningsDetailsForm({ activeVendor, onSelectVendor, onComplete }: { activeVendor: SelectedVendor | null; onSelectVendor: (vendor: SelectedVendor) => void; onComplete: () => void }) {
+  const [method, setMethod] = useState<PaymentMethod>('mobile-money')
+  return <form className="earnings-form" onSubmit={(event) => { event.preventDefault(); onComplete() }}><VendorSelector activeVendor={activeVendor} onSelectVendor={onSelectVendor} /><div className="payment-modal-heading"><p className="eyebrow">Payment details</p><h2>Receive your earnings</h2><p>Choose how you’d like to receive payments from GoBites.</p></div><div className="payment-methods"><MethodButton active={method === 'mobile-money'} label="Mobile Money" onClick={() => setMethod('mobile-money')} /><MethodButton active={method === 'bank-transfer'} label="Bank Transfer" onClick={() => setMethod('bank-transfer')} /></div>{method === 'mobile-money' ? <MobileMoneyFields /> : <BankFields />}<SecureNotice /><button className="form-continue payment-save" type="submit">Save payment details <Icon name="arrow" /></button></form>
+}
+function MethodButton({ active, label, onClick }: { active: boolean; label: string; onClick: () => void }) { return <button className={`payment-method ${active ? 'selected' : ''}`} type="button" onClick={onClick}><span>{label === 'Mobile Money' ? '▯' : '▤'}</span>{label}{active && <b>✓</b>}</button> }
+function MobileMoneyFields() { return <div className="payment-fields"><label className="field"><span>Select network</span><select defaultValue="" required><option value="" disabled>Select network</option><option>MTN Mobile Money</option><option>Telecel Cash</option><option>AirtelTigo Money</option></select></label><PhoneField /><TextField label="Account name" placeholder="Full name on account" hint="Must match the name registered with this number" /></div> }
+function BankFields() { return <div className="payment-fields"><label className="field"><span>Bank name</span><select defaultValue="" required><option value="" disabled>Select bank</option><option>GCB Bank</option><option>Ecobank Ghana</option><option>Absa Bank Ghana</option><option>Fidelity Bank</option></select></label><TextField label="Account number" placeholder="Enter account number" /><TextField label="Account name" placeholder="Full name on account" hint="Must match the name registered with your bank" /></div> }
+function PhoneField() { return <label className="field"><span>Phone number</span><div className="phone-input"><b>🇬🇭 +233</b><input type="tel" inputMode="tel" placeholder="334555555" required /></div></label> }
+function TextField({ label, placeholder, hint }: { label: string; placeholder: string; hint?: string }) { return <label className="field"><span>{label}</span><input placeholder={placeholder} required />{hint && <small>{hint}</small>}</label> }
+function SecureNotice() { return <aside className="secure-notice"><span><Icon name="check" /></span><div><strong>Secure information</strong><p>Your financial information is encrypted and secure. We never store your full account details.</p></div></aside> }
