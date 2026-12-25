@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { Icon } from '../../components/Icon'
 
 type FormValues = { firstName: string; lastName: string; email: string; profilePhone: string; password: string; confirmPassword: string; legalName: string; displayName: string; businessPhone: string; address: string; landmark: string }
@@ -9,7 +9,7 @@ export function BusinessDetailsForm({ onComplete }: { onComplete: () => void }) 
   const [step, setStep] = useState(1)
   const [values, setValues] = useState(initialValues)
   const update = (field: FormField, value: string | boolean) => setValues((current) => ({ ...current, [field]: value }))
-  const submit = (event: FormEvent<HTMLFormElement>) => { event.preventDefault(); if (step < 3) setStep((current) => current + 1); else onComplete() }
+  const submit = (event: SubmitEvent<HTMLFormElement>) => { event.preventDefault(); if (step < 3) setStep((current) => current + 1); else onComplete() }
   return <form className="business-details-form" onSubmit={submit}>
     <div className="form-progress"><div><span>Step {step} of 3</span><small>{step === 1 ? 'Your profile' : step === 2 ? 'Your business' : 'Store location'}</small></div><b>{Math.round((step / 3) * 100)}%</b></div><div className="progress-track"><span style={{ width: `${(step / 3) * 100}%` }} /></div>
     {step === 1 && <ProfileStep values={values} update={update} />}{step === 2 && <BusinessStep values={values} update={update} />}{step === 3 && <LocationStep values={values} update={update} />}
