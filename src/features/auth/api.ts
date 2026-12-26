@@ -1,4 +1,5 @@
 import { clearSession, getAccessToken, getAuthHeaders, startSession } from './session'
+import { recordApiDebugResponse } from './apiDebug'
 import type { ApiError, ApiResponse } from '../../types/api'
 
 export type ApiDebugResponse = { endpoint: string; status: number | null; response: unknown; receivedAt: string }
@@ -23,7 +24,9 @@ async function post<T>(endpointPath: string, body: Record<string, string>): Prom
   const response = await fetch(endpoint, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
   const responseBody: unknown = await response.clone().json().catch(() => ({ error: 'The server returned an invalid JSON response.' }))
   const apiResponse = await parseApiResponse<T>(response)
-  return { apiResponse, debug: { endpoint, status: response.status, response: responseBody, receivedAt: new Date().toLocaleTimeString() } }
+  const debug = { endpoint, status: response.status, response: responseBody, receivedAt: new Date().toLocaleTimeString() }
+  recordApiDebugResponse(debug)
+  return { apiResponse, debug }
 }
 
 export function sendOtp(phone: string) { return post<null>('/send-otp', { phone }) }
@@ -53,10 +56,14 @@ async function refreshAccessToken() {
   return refreshPromise
 }
 
-function authenticatedRequest(endpointPath: string, init: RequestInit = {}) {
+async function authenticatedRequest(endpointPath: string, init: RequestInit = {}) {
   const headers = new Headers(init.headers)
   Object.entries(getAuthHeaders()).forEach(([name, value]) => headers.set(name, value))
-  return fetch(getEndpoint(endpointPath), { ...init, credentials: 'include', headers })
+  const endpoint = getEndpoint(endpointPath)
+  const response = await fetch(endpoint, { ...init, credentials: 'include', headers })
+  const responseBody: unknown = await response.clone().json().catch(() => ({ error: 'The server returned an invalid JSON response.' }))
+  recordApiDebugResponse({ endpoint, status: response.status, response: responseBody, receivedAt: new Date().toLocaleTimeString() })
+  return response
 }
 
 export async function authenticatedFetch(endpointPath: string, init: RequestInit = {}) {
@@ -67,6 +74,11 @@ export async function authenticatedFetch(endpointPath: string, init: RequestInit
   if (!accessToken) return response
 
   return authenticatedRequest(endpointPath, init)
+}
+
+export async function authenticatedPost<T>(endpointPath: string, body: unknown) {
+  const response = await authenticatedFetch(endpointPath, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  return parseApiResponse<T>(response)
 }
 
 export async function logout() {
