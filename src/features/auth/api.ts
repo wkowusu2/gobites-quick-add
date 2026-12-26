@@ -1,9 +1,6 @@
 import { clearSession, getAccessToken, getAuthHeaders, startSession } from './session'
+import type { ApiError, ApiResponse } from '../../types/api'
 
-export type ApiError = string | { message: string }
-export type ApiSuccess<T> = { success: true; data: T; error: null }
-export type ApiFailure = { success: false; data: null; error: ApiError }
-export type ApiResponse<T> = ApiSuccess<T> | ApiFailure
 export type ApiDebugResponse = { endpoint: string; status: number | null; response: unknown; receivedAt: string }
 export type AccessTokenData = { accessToken: string }
 export type LoginData = AccessTokenData
@@ -16,11 +13,16 @@ function getEndpoint(endpointPath: string) {
   return `${apiBaseUrl}${endpointPath}`
 }
 
+async function parseApiResponse<T>(response: Response): Promise<ApiResponse<T>> {
+  const responseBody: unknown = await response.json().catch(() => ({ error: 'The server returned an invalid JSON response.' }))
+  return responseBody as ApiResponse<T>
+}
+
 async function post<T>(endpointPath: string, body: Record<string, string>): Promise<{ apiResponse: ApiResponse<T>; debug: ApiDebugResponse }> {
   const endpoint = getEndpoint(endpointPath)
   const response = await fetch(endpoint, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-  const responseBody: unknown = await response.json().catch(() => ({ error: 'The server returned an invalid JSON response.' }))
-  const apiResponse = responseBody as ApiResponse<T>
+  const responseBody: unknown = await response.clone().json().catch(() => ({ error: 'The server returned an invalid JSON response.' }))
+  const apiResponse = await parseApiResponse<T>(response)
   return { apiResponse, debug: { endpoint, status: response.status, response: responseBody, receivedAt: new Date().toLocaleTimeString() } }
 }
 
@@ -65,6 +67,11 @@ export async function authenticatedFetch(endpointPath: string, init: RequestInit
   if (!accessToken) return response
 
   return authenticatedRequest(endpointPath, init)
+}
+
+export async function logout() {
+  const response = await authenticatedFetch('/logout', { method: 'POST' })
+  return parseApiResponse<unknown>(response)
 }
 
 export function getErrorMessage(error: ApiError, fallback = 'Something went wrong. Please try again.'): string {
