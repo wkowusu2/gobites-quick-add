@@ -201,19 +201,7 @@
 .form-back{border:1px solid #d8e2de;color:#5d7168;background:#fff}
 
 
-.map-preview{position:relative;height:104px;overflow:hidden;border:1px solid #d4e2db;border-radius:13px;background:linear-gradient(24deg,transparent 47%,#f8eab8 48% 51%,transparent 52%),linear-gradient(155deg,transparent 43%,#c1e7dc 44% 53%,transparent 54%),repeating-linear-gradient(18deg,#edf6f1 0 11px,#d7e8df 12px 13px)}
-
-
-.map-road{position:absolute;display:block;height:6px;border-radius:10px;background:#fff;box-shadow:0 1px 2px #789b8e66}
-
-
-.road-one{top:48px;left:-8px;width:110%;transform:rotate(-12deg)}
-
-
-.road-two{top:56px;left:35px;width:76%;transform:rotate(18deg)}
-
-
-.map-marker{position:absolute;top:34px;left:52%;width:22px;height:22px;border-radius:50% 50% 50% 0;background:var(--primary);transform:rotate(-45deg);box-shadow:0 3px 8px #0f3e4655}
+.location-picker{display:grid;gap:10px}.location-map{height:210px;overflow:hidden;border:1px solid #d4e2db;border-radius:13px;background:#edf6f1}.map-error,.map-city{margin:0;font-size:11px}.map-error{color:#b1544d}.map-city{color:#537269;font-weight:600}
 
 
 .courier-toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 0 0;color:#2e433a}
