@@ -25,7 +25,7 @@ export function getAccessToken() {
   return session?.accessToken ?? null
 }
 
-export function getAuthHeaders(): HeadersInit {
+export function getAuthHeaders(): Record<string, string> {
   const accessToken = getAccessToken()
   return accessToken ? { Authorization: `Bearer ${accessToken}` } : {}
 }
