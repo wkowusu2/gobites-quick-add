@@ -9,7 +9,7 @@ import './earnings-details.css'
 type PaymentMethod = 'mobile-money' | 'bank-transfer'
 type Network = 'MTN' | 'AIRTELTIGO' | 'TELECEL' | ''
 
-export function EarningsDetailsForm({ activeVendor, onSelectVendor, onComplete, onSuccess }: { activeVendor: SelectedVendor | null; onSelectVendor: (vendor: SelectedVendor) => void; onComplete: () => void; onSuccess: (message: string) => void }) {
+export function EarningsDetailsForm({ activeVendor, onSelectVendor, onComplete, onSuccess, isLocked }: { activeVendor: SelectedVendor | null; onSelectVendor: (vendor: SelectedVendor) => void; onComplete: () => void; onSuccess: (message: string) => void; isLocked: boolean }) {
   const [method, setMethod] = useState<PaymentMethod>('mobile-money')
   const [network, setNetwork] = useState<Network>('')
   const [phone, setPhone] = useState('')
@@ -22,6 +22,7 @@ export function EarningsDetailsForm({ activeVendor, onSelectVendor, onComplete, 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
+    if (isLocked) return
     if (!activeVendor) { setError('Select a restaurant before saving payment details.'); return }
 
     const cleanAccountName = accountName.trim()
@@ -53,7 +54,8 @@ export function EarningsDetailsForm({ activeVendor, onSelectVendor, onComplete, 
     }
   }
 
-  return <form className="earnings-form" onSubmit={submit}><VendorSelector activeVendor={activeVendor} onSelectVendor={onSelectVendor} /><div className="payment-modal-heading"><p className="eyebrow">Payment details</p><h2>Receive your earnings</h2><p>Choose how you’d like to receive payments from GoBites.</p></div><div className="payment-methods"><MethodButton active={method === 'mobile-money'} label="Mobile Money" onClick={() => setMethod('mobile-money')} disabled={isSaving} /><MethodButton active={method === 'bank-transfer'} label="Bank Transfer" onClick={() => setMethod('bank-transfer')} disabled={isSaving} /></div>{method === 'mobile-money' ? <MobileMoneyFields network={network} phone={phone} accountName={accountName} onNetworkChange={setNetwork} onPhoneChange={setPhone} onAccountNameChange={setAccountName} disabled={isSaving} /> : <BankFields bankName={bankName} accountNumber={accountNumber} accountName={accountName} onBankNameChange={setBankName} onAccountNumberChange={setAccountNumber} onAccountNameChange={setAccountName} disabled={isSaving} />}{error && <p className="earnings-error" role="alert">{error}</p>}<SecureNotice /><button className="form-continue payment-save" type="submit" disabled={isSaving}>{isSaving ? 'Saving payment details…' : 'Save payment details'} <Icon name="arrow" /></button></form>
+  const controlsDisabled = isSaving || isLocked
+  return <form className="earnings-form" onSubmit={submit}><VendorSelector activeVendor={activeVendor} onSelectVendor={onSelectVendor} />{isLocked && <p className="registration-locked-notice" role="status">Data already exists</p>}<div className="payment-modal-heading"><p className="eyebrow">Payment details</p><h2>Receive your earnings</h2><p>Choose how you’d like to receive payments from GoBites.</p></div><div className="payment-methods"><MethodButton active={method === 'mobile-money'} label="Mobile Money" onClick={() => setMethod('mobile-money')} disabled={controlsDisabled} /><MethodButton active={method === 'bank-transfer'} label="Bank Transfer" onClick={() => setMethod('bank-transfer')} disabled={controlsDisabled} /></div>{method === 'mobile-money' ? <MobileMoneyFields network={network} phone={phone} accountName={accountName} onNetworkChange={setNetwork} onPhoneChange={setPhone} onAccountNameChange={setAccountName} disabled={controlsDisabled} /> : <BankFields bankName={bankName} accountNumber={accountNumber} accountName={accountName} onBankNameChange={setBankName} onAccountNumberChange={setAccountNumber} onAccountNameChange={setAccountName} disabled={controlsDisabled} />}{error && <p className="earnings-error" role="alert">{error}</p>}<SecureNotice /><button className="form-continue payment-save" type="submit" disabled={controlsDisabled}>{isSaving ? 'Saving payment details…' : 'Save payment details'} <Icon name="arrow" /></button></form>
 }
 
 function MethodButton({ active, label, onClick, disabled }: { active: boolean; label: string; onClick: () => void; disabled: boolean }) { return <button className={`payment-method ${active ? 'selected' : ''}`} type="button" onClick={onClick} disabled={disabled}><span>{label === 'Mobile Money' ? '▯' : '▤'}</span>{label}{active && <b>✓</b>}</button> }

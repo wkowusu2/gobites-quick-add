@@ -37,7 +37,8 @@ export function registerOperatingHours(payload: OperatingHoursDetail): Promise<A
   return authenticatedPost<unknown>('/register-operating-hours', payload)
 }
 
-export type Restaurant = { id: string; name: string; city: string; location: string }
+export type RestaurantStatus = 'LOCATION' | 'OPERATING_HOURS' | 'DONE'
+export type Restaurant = { id: string; name: string; city: string; location: string; status: RestaurantStatus }
 
 export function getRestaurants(): Promise<ApiResponse<Restaurant[]>> {
   return authenticatedGet<Restaurant[]>('/restaurants')
