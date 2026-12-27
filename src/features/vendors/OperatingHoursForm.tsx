@@ -11,7 +11,7 @@ const initialDays: Day[] = [
   { id: 'mon', dayOfWeek: 'MONDAY', label: 'Mon', isOpen: true, opensAt: '', closesAt: '' }, { id: 'tue', dayOfWeek: 'TUESDAY', label: 'Tue', isOpen: true, opensAt: '', closesAt: '' }, { id: 'wed', dayOfWeek: 'WEDNESDAY', label: 'Wed', isOpen: true, opensAt: '', closesAt: '' }, { id: 'thu', dayOfWeek: 'THURSDAY', label: 'Thu', isOpen: true, opensAt: '', closesAt: '' }, { id: 'fri', dayOfWeek: 'FRIDAY', label: 'Fri', isOpen: true, opensAt: '', closesAt: '' }, { id: 'sat', dayOfWeek: 'SATURDAY', label: 'Sat', isOpen: true, opensAt: '', closesAt: '' }, { id: 'sun', dayOfWeek: 'SUNDAY', label: 'Sun', isOpen: true, opensAt: '', closesAt: '' },
 ]
 
-export function OperatingHoursForm({ activeVendor, onSelectVendor, onComplete, onSuccess }: { activeVendor: SelectedVendor | null; onSelectVendor: (vendor: SelectedVendor) => void; onComplete: () => void; onSuccess: () => void }) {
+export function OperatingHoursForm({ activeVendor, onSelectVendor, onComplete, onSuccess }: { activeVendor: SelectedVendor | null; onSelectVendor: (vendor: SelectedVendor) => void; onComplete: () => void; onSuccess: (message: string) => void }) {
   const [days, setDays] = useState(initialDays)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
@@ -32,7 +32,7 @@ export function OperatingHoursForm({ activeVendor, onSelectVendor, onComplete, o
         }),
       })
       if (!response.success) { setError(getErrorMessage(response.error, 'We could not save operating hours. Please try again.')); return }
-      onSuccess()
+      onSuccess('Operating hours were added successfully.')
       onComplete()
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'We could not save operating hours. Please try again.')
