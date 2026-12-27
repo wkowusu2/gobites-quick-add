@@ -48,3 +48,11 @@ export type RestaurantSearchResult = { page: number; hasMore: boolean; items: Re
 export function searchRestaurants(searchValue: string, page = 1): Promise<ApiResponse<RestaurantSearchResult>> {
   return authenticatedGet<RestaurantSearchResult>(`/search?r=${encodeURIComponent(searchValue)}&page=${page}`)
 }
+
+export type RegisterEarningsPayload =
+  | { type: 'MOBILE_MONEY'; accountName: string; network: 'MTN' | 'AIRTELTIGO' | 'TELECEL'; phone: string; userId: string; isPrimary: true }
+  | { type: 'BANK'; accountName: string; accountNumber: string; bankName: string; userId: string; isPrimary: true }
+
+export function registerEarnings(payload: RegisterEarningsPayload): Promise<ApiResponse<unknown>> {
+  return authenticatedPost<unknown>('/register-earnings', payload)
+}
