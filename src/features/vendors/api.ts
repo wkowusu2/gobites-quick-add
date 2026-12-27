@@ -42,3 +42,9 @@ export type Restaurant = { id: string; name: string; city: string; location: str
 export function getRestaurants(): Promise<ApiResponse<Restaurant[]>> {
   return authenticatedGet<Restaurant[]>('/restaurants')
 }
+
+export type RestaurantSearchResult = { page: number; hasMore: boolean; items: Restaurant[]; limit: number }
+
+export function searchRestaurants(searchValue: string, page = 1): Promise<ApiResponse<RestaurantSearchResult>> {
+  return authenticatedGet<RestaurantSearchResult>(`/search?r=${encodeURIComponent(searchValue)}&page=${page}`)
+}
