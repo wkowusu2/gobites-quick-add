@@ -27,3 +27,12 @@ export type RegisterBusinessPayload = {
 export function registerBusiness(payload: RegisterBusinessPayload): Promise<ApiResponse<unknown>> {
   return authenticatedPost<unknown>('/register-business', payload)
 }
+
+export type DayOfWeek = 'MONDAY' | 'TUESDAY' | 'WEDNESDAY' | 'THURSDAY' | 'FRIDAY' | 'SATURDAY' | 'SUNDAY'
+export type TimeString = `${number}:${number}`
+export type OneOperatingHour = { dayOfWeek: DayOfWeek; openTime: TimeString | null; closeTime: TimeString | null; isOpen: boolean; isOvertime?: boolean }
+export type OperatingHoursDetail = { restaurantId: string; operatingHours: OneOperatingHour[] }
+
+export function registerOperatingHours(payload: OperatingHoursDetail): Promise<ApiResponse<unknown>> {
+  return authenticatedPost<unknown>('/register-operating-hours', payload)
+}
