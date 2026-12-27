@@ -81,6 +81,11 @@ export async function authenticatedPost<T>(endpointPath: string, body: unknown) 
   return parseApiResponse<T>(response)
 }
 
+export async function authenticatedGet<T>(endpointPath: string) {
+  const response = await authenticatedFetch(endpointPath)
+  return parseApiResponse<T>(response)
+}
+
 export async function logout() {
   const response = await authenticatedFetch('/logout', { method: 'POST' })
   return parseApiResponse<unknown>(response)

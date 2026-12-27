@@ -1,4 +1,4 @@
-import { authenticatedPost } from '../auth/api'
+import { authenticatedGet, authenticatedPost } from '../auth/api'
 import type { ApiResponse } from '../../types/api'
 
 export type RegisterBusinessPayload = {
@@ -35,4 +35,10 @@ export type OperatingHoursDetail = { restaurantId: string; operatingHours: OneOp
 
 export function registerOperatingHours(payload: OperatingHoursDetail): Promise<ApiResponse<unknown>> {
   return authenticatedPost<unknown>('/register-operating-hours', payload)
+}
+
+export type Restaurant = { id: string; name: string; city: string; location: string }
+
+export function getRestaurants(): Promise<ApiResponse<Restaurant[]>> {
+  return authenticatedGet<Restaurant[]>('/restaurants')
 }

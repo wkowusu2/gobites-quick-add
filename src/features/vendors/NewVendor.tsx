@@ -3,11 +3,12 @@ import { Icon, type IconName } from '../../components/Icon'
 import { BusinessDetailsForm } from './BusinessDetailsForm'
 import { OperatingHoursForm } from './OperatingHoursForm'
 import { EarningsDetailsForm } from './EarningsDetailsForm'
+import type { Restaurant } from './api'
 import './new-vendor.css'
 import './toast.css'
 
 type VendorStage = { id: 'business' | 'hours' | 'earnings'; number: string; title: string; description: string; icon: IconName }
-export type SelectedVendor = { id: string; name: string; location: string }
+export type SelectedVendor = Restaurant
 const stages: VendorStage[] = [
   { id: 'business', number: '01', title: 'Business details', description: 'Tell us about the restaurant and its location.', icon: 'store' },
   { id: 'hours', number: '02', title: 'Operating hours', description: 'Set the days and times the business is open.', icon: 'clock' },
