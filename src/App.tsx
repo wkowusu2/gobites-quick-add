@@ -4,6 +4,7 @@ import { Login } from './features/auth/Login'
 import { Dashboard } from './features/dashboard/Dashboard'
 import { NewVendor } from './features/vendors/NewVendor'
 import { PendingVendors } from './features/vendors/PendingVendors'
+import { Menu } from './features/menu/Menu'
 import { PlaceholderPage } from './features/shared/PlaceholderPage'
 import { getErrorMessage, logout } from './features/auth/api'
 import { clearSession, getAccessToken, startSession, subscribeToSession } from './features/auth/session'
@@ -31,7 +32,7 @@ function App() {
 
   return <main className="app-shell">
     <Sidebar activeTab={activeTab} onLogout={handleLogout} onTabChange={setActiveTab} />
-    <section className="page-content">{activeTab === 'dashboard' ? <Dashboard onNewVendor={() => setActiveTab('new-vendor')} /> : activeTab === 'new-vendor' ? <NewVendor /> : activeTab === 'pending-vendors' ? <PendingVendors /> : <PlaceholderPage tab={activeTab} />}</section>
+    <section className="page-content">{activeTab === 'dashboard' ? <Dashboard onNewVendor={() => setActiveTab('new-vendor')} /> : activeTab === 'new-vendor' ? <NewVendor /> : activeTab === 'pending-vendors' ? <PendingVendors /> : activeTab === 'menu' ? <Menu /> : <PlaceholderPage tab={activeTab} />}</section>
   </main>
 }
 
