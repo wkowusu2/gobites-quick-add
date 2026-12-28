@@ -6,7 +6,8 @@ export function createCategories(restaurantId: string, categories: string[]): Pr
 }
 
 export type MenuItemPayload = { name: string; price: string; description: string; preparationTime: string; category: string }
+export type MenuItemsResponse = ApiResponse<string> & { message?: string[] }
 
-export function createMenuItems(restaurantId: string, items: MenuItemPayload[]): Promise<ApiResponse<unknown>> {
-  return authenticatedPost<unknown>('/menu-items', { restaurantId, items })
+export function createMenuItems(restaurantId: string, items: MenuItemPayload[]): Promise<MenuItemsResponse> {
+  return authenticatedPost<string>('/menu-items', { restaurantId, items }) as Promise<MenuItemsResponse>
 }
