@@ -5,6 +5,7 @@ import { Login } from './features/auth/Login'
 import { NewVendor } from './features/vendors/NewVendor'
 // import { PendingVendors } from './features/vendors/PendingVendors'
 import { Menu } from './features/menu/Menu'
+import { Details } from './features/details/Details'
 // import { PlaceholderPage } from './features/shared/PlaceholderPage'
 import { getErrorMessage, logout } from './features/auth/api'
 import { clearSession, getAccessToken, startSession, subscribeToSession } from './features/auth/session'
@@ -32,7 +33,7 @@ function App() {
 
   return <main className="app-shell">
     <Sidebar activeTab={activeTab} onLogout={handleLogout} onTabChange={setActiveTab} />
-    <section className="page-content">{/* Dashboard and Pending Vendors are temporarily disabled. */}{activeTab === 'menu' ? <Menu /> : <NewVendor />}</section>
+    <section className="page-content">{/* Dashboard and Pending Vendors are temporarily disabled. */}{activeTab === 'menu' ? <Menu /> : activeTab === 'details' ? <Details /> : <NewVendor />}</section>
   </main>
 }
 
