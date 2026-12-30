@@ -64,7 +64,7 @@ export type RestaurantDetail = {
   menuItemsList: { name: string; dp: string; ap: string; pt: number; description: string }[]
   location: { city: string; landmark: string }[]
   earnings: { acName: string; acNumber: string; type: string }[]
-  ownerFullName: string
+  ownerDetails: { ownerFullName: string; phone: string; email: string }
   restaurantDetails: { name: string; legalName: string; email: string; registrationStage: string; phone: string }
 }
 
