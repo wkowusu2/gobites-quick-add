@@ -4,6 +4,7 @@ import type { ApiError, ApiResponse } from '../../types/api'
 
 export type ApiDebugResponse = { endpoint: string; status: number | null; response: unknown; receivedAt: string }
 export type AccessTokenData = { accessToken: string }
+export type RefreshTokenData = { access_token: string }
 export type LoginData = AccessTokenData
 
 const apiBaseUrl = import.meta.env.VITE_PUBLIC_API_BASE_URL?.replace(/\/$/, '')
@@ -37,14 +38,14 @@ async function refreshAccessToken() {
   if (!expiredAccessToken) return null
 
   if (!refreshPromise) {
-    refreshPromise = post<AccessTokenData>('/refresh', { access_token: expiredAccessToken })
+    refreshPromise = post<RefreshTokenData>('/refresh', { access_token: expiredAccessToken })
       .then(({ apiResponse }) => {
-        if (!apiResponse.success || !apiResponse.data.accessToken) {
+        if (!apiResponse.success || !apiResponse.data.access_token) {
           clearSession()
           return null
         }
-        startSession(apiResponse.data.accessToken)
-        return apiResponse.data.accessToken
+        startSession(apiResponse.data.access_token)
+        return apiResponse.data.access_token
       })
       .catch(() => {
         clearSession()

@@ -57,3 +57,17 @@ export type RegisterEarningsPayload =
 export function registerEarnings(payload: RegisterEarningsPayload): Promise<ApiResponse<unknown>> {
   return authenticatedPost<unknown>('/register-earnings', payload)
 }
+
+export type RestaurantDetail = {
+  operatingHours: { day: string; openTime: string | null; closeTime: string | null; opened: boolean }[]
+  categories: { name: string }[]
+  menuItemsList: { name: string; dp: string; ap: string; pt: number; description: string }[]
+  location: { city: string; landmark: string }[]
+  earnings: { acName: string; acNumber: string; type: string }[]
+  ownerFullName: string
+  restaurantDetails: { name: string; legalName: string; email: string; registrationStage: string; phone: string }
+}
+
+export function getRestaurantDetail(restaurantId: string): Promise<ApiResponse<RestaurantDetail>> {
+  return authenticatedGet<RestaurantDetail>(`/restaurants/detail?rid=${encodeURIComponent(restaurantId)}`)
+}
