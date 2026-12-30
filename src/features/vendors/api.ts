@@ -69,5 +69,5 @@ export type RestaurantDetail = {
 }
 
 export function getRestaurantDetail(restaurantId: string): Promise<ApiResponse<RestaurantDetail>> {
-  return authenticatedGet<RestaurantDetail>(`/restaurants/detail?rid=${encodeURIComponent(restaurantId)}`)
+  return authenticatedGet<RestaurantDetail>(`/restaurants/details?rid=${encodeURIComponent(restaurantId)}`)
 }
